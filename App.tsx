@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Contact, CampaignSettings } from './types';
 
 import {
@@ -11,7 +11,9 @@ import {
   CheckCircle2,
   Trash2,
   AlertCircle,
-  Plus
+  Plus,
+  ArrowUp,
+  Clock
 } from 'lucide-react';
 
 const App: React.FC = () => {
@@ -21,6 +23,23 @@ const App: React.FC = () => {
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSentSectionVisible, setIsSentSectionVisible] = useState(false);
+  const sentSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSentSectionVisible(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sentSectionRef.current) {
+      observer.observe(sentSectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [contacts]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -156,12 +175,46 @@ const App: React.FC = () => {
             <MessageSquare size={32} />
             <h1 className="text-2xl font-bold tracking-tight">ZapCampaigner</h1>
           </div>
-          <div className="hidden md:flex items-center gap-2 text-emerald-50 text-sm bg-emerald-700/50 px-3 py-1 rounded-full">
-            <CheckCircle2 size={16} />
-            <span>Modo Template Ativo</span>
+          <div className="flex items-center gap-3">
+            {contacts.filter(c => c.status === 'sent').length > 0 && (
+              <button
+                onClick={() => document.getElementById('sent-section')?.scrollIntoView({ behavior: 'smooth' })}
+                className="flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-all active:scale-95"
+              >
+                <CheckCircle2 size={16} />
+                <span>Ir aos Enviados</span>
+              </button>
+            )}
+
           </div>
         </div>
       </header>
+
+      <div className="max-w-6xl mx-auto px-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Card Fila de Contatos */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between group hover:border-blue-400 transition-all">
+            <div>
+              <p className="text-slate-500 text-sm font-medium mb-1">Fila de Contatos</p>
+              <h3 className="text-3xl font-bold text-slate-800">{contacts.filter(c => c.status !== 'sent').length}</h3>
+            </div>
+            <div className="w-12 h-12 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-all">
+              <Clock size={24} />
+            </div>
+          </div>
+
+          {/* Card Contatos Enviados */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between group hover:border-red-400 transition-all">
+            <div>
+              <p className="text-slate-500 text-sm font-medium mb-1">Contatos Enviados</p>
+              <h3 className="text-3xl font-bold text-slate-800">{contacts.filter(c => c.status === 'sent').length}</h3>
+            </div>
+            <div className="w-12 h-12 bg-red-50 text-red-500 rounded-xl flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-all">
+              <CheckCircle2 size={24} />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <main className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
@@ -366,11 +419,15 @@ const App: React.FC = () => {
 
           {/* Área de Contatos Enviados */}
           {contacts.filter(c => c.status === 'sent').length > 0 && (
-            <div className="bg-white rounded-2xl shadow-sm border border-emerald-200 overflow-hidden animate-in fade-in slide-in-from-bottom-4">
-              <div className="p-6 border-b border-emerald-100 flex justify-between items-center bg-emerald-50/50">
-                <div className="flex items-center gap-2 text-emerald-700 font-semibold">
+            <div
+              id="sent-section"
+              ref={sentSectionRef}
+              className="bg-white rounded-2xl shadow-sm border-red-200 overflow-hidden animate-in fade-in slide-in-from-bottom-4 scroll-mt-8"
+            >
+              <div className="p-6 border-b border-red-100 flex justify-between items-center bg-red-50/50">
+                <div className="flex items-center gap-2 text-red-700 font-semibold">
                   <CheckCircle2 size={20} />
-                  <h2>Contatos Enviados <span className="ml-2 px-2 py-0.5 bg-emerald-600 text-white rounded text-xs">{contacts.filter(c => c.status === 'sent').length}</span></h2>
+                  <h2>Contatos Enviados <span className="ml-2 px-2 py-0.5 bg-red-600 text-white rounded text-xs">{contacts.filter(c => c.status === 'sent').length}</span></h2>
                 </div>
                 <button
                   onClick={() => setContacts(prev => prev.filter(c => c.status !== 'sent'))}
@@ -380,14 +437,14 @@ const App: React.FC = () => {
                 </button>
               </div>
 
-              <div className="divide-y divide-emerald-100">
+              <div className="divide-y divide-red-100">
                 {contacts
                   .filter(contact => contact.status === 'sent')
                   .map((contact) => (
-                    <div key={contact.id} className="p-6 hover:bg-emerald-50/30 transition-colors animate-in fade-in slide-in-from-bottom-2">
+                    <div key={contact.id} className="p-6 hover:bg-red-50/30 transition-colors animate-in fade-in slide-in-from-bottom-2">
                       <div className="flex justify-between items-start mb-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-emerald-500 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                          <div className="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-sm">
                             {contact.name.charAt(0)}
                           </div>
                           <div>
@@ -396,7 +453,7 @@ const App: React.FC = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-md text-[10px] uppercase font-black tracking-wider shadow-sm bg-emerald-600 text-white flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-md text-[10px] uppercase font-black tracking-wider shadow-sm bg-red-600 text-white flex items-center gap-1">
                             <CheckCircle2 size={12} />
                             Enviada
                           </span>
@@ -411,7 +468,7 @@ const App: React.FC = () => {
 
                       {contact.personalizedMessage && (
                         <div className="mt-4">
-                          <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl relative">
+                          <div className="bg-red-50 border border-red-200 p-4 rounded-xl relative">
                             <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
                               {contact.personalizedMessage}
                             </p>
@@ -421,7 +478,7 @@ const App: React.FC = () => {
 
                       <button
                         onClick={() => sendWhatsApp(contact)}
-                        className="mt-3 w-full sm:w-auto px-8 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-emerald-700 transition-all shadow-md active:scale-95 group"
+                        className="mt-3 w-full sm:w-auto px-8 py-2.5 bg-red-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-red-700 transition-all shadow-md active:scale-95 group"
                       >
                         <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                         Enviar Novamente
@@ -434,6 +491,17 @@ const App: React.FC = () => {
           )}
         </div>
       </main>
+
+      {/* Botão Flutuante para Voltar ao Topo */}
+      {isSentSectionVisible && contacts.filter(c => c.status === 'sent').length > 0 && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="fixed bottom-8 left-8 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-full shadow-2xl transition-all active:scale-95 flex items-center gap-2 z-50 animate-in fade-in slide-in-from-bottom-5"
+        >
+          <ArrowUp size={20} />
+          <span className="font-bold text-sm">Voltar aos Não Enviados</span>
+        </button>
+      )}
     </div>
   );
 };
