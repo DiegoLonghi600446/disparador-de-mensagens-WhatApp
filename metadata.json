@@ -1,5 +1,5 @@
 {
-  "name": "WhatsApp Personalized Campaigner",
-  "description": "Upload a contact list (CSV/Excel style) and generate personalized WhatsApp messages for each contact using Gemini AI for high-quality content generation.",
+  "name": "ZapCampaigner",
+  "description": "Distribuidor de mensagens personalizadas para WhatsApp com suporte a múltiplas variações e variáveis dinâmicas.",
   "requestFramePermissions": []
 }

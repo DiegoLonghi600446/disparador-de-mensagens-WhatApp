@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Contact, CampaignSettings } from './types';
-import { generatePersonalizedMessages } from './services/geminiService';
+
 import {
   Users,
   Upload,
@@ -80,8 +80,8 @@ const App: React.FC = () => {
         message = message.replace(/{telefone}/gi, contact.phone);
         message = message.replace(/{info}/gi, contact.customData || '');
 
-        // Limpeza
-        message = message.replace(/\s+/g, ' ').trim();
+        // Limpeza (apenas pontas)
+        message = message.trim();
 
         return {
           ...contact,
@@ -116,7 +116,7 @@ const App: React.FC = () => {
       message = message.replace(/{empresa}/gi, contact.company || '');
       message = message.replace(/{telefone}/gi, contact.phone);
       message = message.replace(/{info}/gi, contact.customData || '');
-      message = message.replace(/\s+/g, ' ').trim();
+      message = message.trim();
 
       setContacts(prev => prev.map(c =>
         c.id === contact.id ? { ...c, personalizedMessage: message, status: 'ready' } : c
@@ -154,7 +154,7 @@ const App: React.FC = () => {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <MessageSquare size={32} />
-            <h1 className="text-2xl font-bold tracking-tight">ZapCampaign AI</h1>
+            <h1 className="text-2xl font-bold tracking-tight">ZapCampaigner</h1>
           </div>
           <div className="hidden md:flex items-center gap-2 text-emerald-50 text-sm bg-emerald-700/50 px-3 py-1 rounded-full">
             <CheckCircle2 size={16} />

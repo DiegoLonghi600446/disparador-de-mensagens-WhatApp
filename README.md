@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# ZapCampaigner
 
-# Run and deploy your AI Studio app
+Distribuidor de mensagens personalizadas para WhatsApp.
 
-This contains everything you need to run your app locally.
+## Como Rodar Localmente
 
-View your app in AI Studio: https://ai.studio/apps/drive/1jMHBV0ciD3Fw7O0eQSTJj-t7lpWSX3HH
+**Pré-requisitos:** Node.js
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
+1. Instale as dependências:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Execute o app:
    `npm run dev`
+
+## Funcionalidades
+- Upload de contatos via CSV.
+- Múltiplas variações de mensagens (sequencial/round-robin).
+- Substituição dinâmica de variáveis: `{nome}`, `{empresa}`, `{telefone}`, `{info}`.
+- Envio direto via WhatsApp Web.
