@@ -25,6 +25,8 @@ const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSentSectionVisible, setIsSentSectionVisible] = useState(false);
   const sentSectionRef = useRef<HTMLDivElement>(null);
+  const [lastFocusedIndex, setLastFocusedIndex] = useState<number>(0);
+  const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -167,6 +169,35 @@ const App: React.FC = () => {
     setContacts(prev => prev.filter(c => c.id !== id));
   };
 
+  const insertTag = (tag: string) => {
+    const index = lastFocusedIndex;
+    const textarea = textareaRefs.current[index];
+    const currentContent = settings.templates[index];
+
+    if (textarea) {
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const newContent =
+        currentContent.substring(0, start) +
+        tag +
+        currentContent.substring(end);
+
+      const newTemplates = [...settings.templates];
+      newTemplates[index] = newContent;
+      setSettings({ ...settings, templates: newTemplates });
+
+      // Devolver o foco e posicionar cursor após a tag
+      setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(start + tag.length, start + tag.length);
+      }, 0);
+    } else {
+      const newTemplates = [...settings.templates];
+      newTemplates[index] += tag;
+      setSettings({ ...settings, templates: newTemplates });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 pb-20 font-sans">
       <header className="bg-emerald-600 text-white p-6 shadow-lg mb-8">
@@ -224,7 +255,7 @@ const App: React.FC = () => {
               <h2>Upload de Contatos</h2>
             </div>
             <p className="text-xs text-slate-500 mb-4 bg-slate-50 p-2 rounded">
-              Formato CSV: <strong>Nome, Telefone, Empresa, Notas</strong>
+              Formato CSV: <strong>Nome, Telefone</strong>
             </p>
             <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group">
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -247,16 +278,13 @@ const App: React.FC = () => {
                 <div>
                   <span className="font-bold text-slate-700 block mb-1">Use variáveis dos contatos:</span>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => {
-                      const newTemplates = [...settings.templates];
-                      if (newTemplates.length > 0) newTemplates[0] += '{nome}';
-                      setSettings({ ...settings, templates: newTemplates });
-                    }} className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded border border-emerald-200 font-mono hover:bg-emerald-200 transition-colors cursor-pointer" title="Clique para adicionar">{'{nome}'}</button>
-                    <button onClick={() => {
-                      const newTemplates = [...settings.templates];
-                      if (newTemplates.length > 0) newTemplates[0] += '{empresa}';
-                      setSettings({ ...settings, templates: newTemplates });
-                    }} className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded border border-emerald-200 font-mono hover:bg-emerald-200 transition-colors cursor-pointer" title="Clique para adicionar">{'{empresa}'}</button>
+                    <button
+                      onClick={() => insertTag('{nome}')}
+                      className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded border border-emerald-200 font-mono hover:bg-emerald-200 transition-colors cursor-pointer"
+                      title="Clique para adicionar"
+                    >
+                      {'{nome}'}
+                    </button>
                   </div>
                 </div>
                 <p className="text-[10px] text-slate-400">
@@ -285,9 +313,11 @@ const App: React.FC = () => {
                       )}
                     </div>
                     <textarea
+                      ref={el => textareaRefs.current[index] = el}
                       rows={4}
                       className="w-full p-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm transition-all resize-y"
                       value={template}
+                      onFocus={() => setLastFocusedIndex(index)}
                       onChange={e => {
                         const newTemplates = [...settings.templates];
                         newTemplates[index] = e.target.value;
@@ -378,7 +408,7 @@ const App: React.FC = () => {
                           </div>
                           <div className="min-w-0">
                             <h3 className="font-bold text-slate-800 truncate">{contact.name}</h3>
-                            <p className="text-xs text-slate-500 truncate">+{contact.phone} {contact.company ? `• ${contact.company}` : ''}</p>
+                            <p className="text-xs text-slate-500 truncate">+{contact.phone}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0 ml-4">
@@ -450,7 +480,7 @@ const App: React.FC = () => {
                           </div>
                           <div className="min-w-0">
                             <h3 className="font-bold text-slate-800 truncate">{contact.name}</h3>
-                            <p className="text-xs text-slate-500 truncate">+{contact.phone} {contact.company ? `• ${contact.company}` : ''}</p>
+                            <p className="text-xs text-slate-500 truncate">+{contact.phone}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0 ml-4">
